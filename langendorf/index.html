@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v53 (steht auch unten in der Anzeige) -->
+<!-- Version v54 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -404,7 +404,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v53</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v54</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1029,8 +1029,9 @@ if (!(vsMy.ts > 0 && vsOther.ts > 0 && now - vsMy.ts < VS_FRESH_MS && now - vsOt
 const my = duMy, ot = duOther;
 if ([my.g, my.s, ot.g, ot.s].some(function (x) { return isNaN(x); })) return;
 if (my.tag !== todayKey() || ot.tag !== todayKey()) return; // Tagesstart nicht von heute: nicht anzeigen
-const m1 = my.g - my.s, m2 = ot.g - ot.s;
-if (m1 < 0 || m2 < 0 || m1 > 400 || m2 > 400) return; // unplausibel (z. B. Zaehlerspruenge): nicht anzeigen
+let m1 = my.g - my.s, m2 = ot.g - ot.s;
+if (m1 < -5 || m2 < -5 || m1 > 400 || m2 > 400) return; // v54: kleine Minuswerte (Eigenverbrauch bei Flaute) sind ok und zaehlen als 0
+m1 = Math.max(0, m1); m2 = Math.max(0, m2); // unplausibel (z. B. Zaehlerspruenge): nicht anzeigen
 const other = VS_MY === 'langendorf' ? 'roge' : 'langendorf';
 const k = {}; k[VS_MY] = m1; k[other] = m2;
 const src = {}; src[VS_MY] = my; src[other] = ot;
@@ -1038,7 +1039,7 @@ const nowMin = duMin(now);
 const lines = {};
 ['roge', 'langendorf'].forEach(function (p) {
 const o = src[p], nenn = 1; // v45: echte MWh (nicht mehr auf die Nennleistung umgerechnet)
-let pts = (o.v || []).filter(function (q) { return q && q.length === 2 && q[0] <= nowMin; }).map(function (q) { return [q[0], q[1] / nenn]; });
+let pts = (o.v || []).filter(function (q) { return q && q.length === 2 && q[0] <= nowMin; }).map(function (q) { return [q[0], Math.max(0, q[1]) / nenn]; });
 if (!pts.length) pts = [[duMin(o.sts), 0]]; // aeltere Scripts: Startpunkt
 if (pts[pts.length - 1][0] < nowMin || pts.length === 1) pts.push([Math.max(nowMin, pts[pts.length - 1][0]), k[p] / nenn]); // aktueller Punkt
 else pts[pts.length - 1] = [pts[pts.length - 1][0], k[p] / nenn];
