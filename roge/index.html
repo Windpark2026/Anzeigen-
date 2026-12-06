@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v56 (steht auch unten in der Anzeige) -->
+<!-- Version v57 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -181,6 +181,7 @@ transform: translate(max(0px, calc(var(--wcol, 0px) + (min(92vmin, 720px) * var(
 #weaTip .th b { color: #3ddc84; font-weight: 700; font-size: 13px; }
 #weaTip .th span { color: #e6fff0; font-weight: 600; }
 #weaTip .te { padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid rgba(61,220,132,0.3); }
+#weaTip .te .tl { width: 88px; }
 #weaTip .te .tv b { font-weight: 600; color: #e6fff0; }
 #weaTip .tr { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 #weaTip .tl { width: 52px; flex: none; color: #7fb99a; font-size: 10.5px; letter-spacing: 0.04em; }
@@ -399,7 +400,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v56</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v57</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1345,8 +1346,8 @@ let h = '<div class="th"><span>WEA ' + it[0] + '</span><b>' + kw + '</b></div>';
 const ws = it[4], wr = it[5], gd = it[6];
 const mw = function (k, d) { return (k / 1000).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' MWh'; }; // v56 (Vorschau)
 if (num(it[10]) || num(it[11])) {
-h += '<div class="te"><div class="tr"><span class="tl">Heute</span><span class="tv"><b>' + (num(it[11]) ? mw(Math.max(0, it[11]), 2) : '–') + '</b></span></div>' +
-'<div class="tr"><span class="tl">Gesamt</span><span class="tv"><b>' + (num(it[10]) ? mw(it[10], 0) : '–') + '</b></span></div></div>';
+h += '<div class="te"><div class="tr"><span class="tl">Ertrag Heute</span><span class="tv"><b>' + (num(it[11]) ? mw(Math.max(0, it[11]), 3) : '–') + '</b></span></div>' +
+'<div class="tr"><span class="tl">Ertrag Gesamt</span><span class="tv"><b>' + (num(it[10]) ? mw(it[10], 3) : '–') + '</b></span></div></div>';
 }
 if (!num(ws) && !num(wr) && !num(gd)) return h; // v53: ohne Wind-/Gondeldaten (altes Script, Daten veraltet) nur Name und Leistung
 const zeile = function (lab, val, pf) { return '<div class="tr"><span class="tl">' + lab + '</span>' + (WEA_VAR === 'a' ? pf : '') + '<span class="tv">' + val + '</span></div>'; };
