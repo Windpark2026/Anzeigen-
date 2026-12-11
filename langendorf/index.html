@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v57 (steht auch unten in der Anzeige) -->
+<!-- Version v59 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -174,7 +174,7 @@ transform: translate(max(0px, calc(var(--wcol, 0px) + (min(92vmin, 720px) * var(
 #weaCol .wi.def .wrot, #weaCol .wi.def .wtow { stroke: #3a444c; stroke-dasharray: 2.5 2.5; }
 #weaCol .wrot { will-change: transform; }
 /* v51: Antippen einer WEA am Netz zeigt kurz Name und Ist-Leistung (Sprechblase) */
-#weaCol .wi.on { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#weaCol .wi.on, #weaCol .wi.off { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #weaTip { position: fixed; z-index: 6; display: none; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; line-height: 1.25; padding: 8px 11px 9px; border-radius: 7px; background: rgba(8, 14, 18, 0.96); border: 1px solid #3ddc84; color: #bfeccf; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6); pointer-events: none; }
 #weaTip::before { content: ''; position: absolute; left: -5px; top: var(--ay, 50%); width: 8px; height: 8px; margin-top: -4px; background: rgba(8, 14, 18, 0.96); border-left: 1px solid #3ddc84; border-bottom: 1px solid #3ddc84; transform: rotate(45deg); }
 #weaTip .th { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid rgba(61,220,132,0.3); }
@@ -407,7 +407,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v57</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v59</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1349,7 +1349,7 @@ return '<svg class="kompass" viewBox="-4 -4 108 108"><circle cx="50" cy="50" r="
 const WEA_VAR = 'b';
 function weaTipText() {
 const it = (weaList || []).filter(function (x) { return String(x[0]) === weaTipN; })[0];
-if (!it || !it[1] || it[2]) return null;
+if (!it || it[2]) return null; // v58: nur defekte WEA (WEA 15) liefert keine Blase
 const num = function (x) { return typeof x === 'number' && !isNaN(x); };
 const kw = num(it[3]) ? Math.round(it[3]).toLocaleString('de-DE') + ' kW' : '–';
 let h = '<div class="th"><span>WEA ' + it[0] + '</span><b>' + kw + '</b></div>';
@@ -1388,7 +1388,7 @@ weaTip.style.setProperty('--ay', Math.round(mid - top) + 'px');
 }
 weaCol.addEventListener('click', function (e) {
 const el = e.target.closest ? e.target.closest('.wi') : null;
-if (!el || !el.classList.contains('on')) return;
+if (!el || !(el.classList.contains('on') || el.classList.contains('off'))) return; // v58: auch graue WEAs antippbar (nur defekte nicht)
 if (weaTipN === el.dataset.n && weaTip.style.display === 'block') weaTipHide(); else weaTipShow(el);
 });
 function weaBau(u) { // Symbole einmal bauen; danach werden nur Klassen geaendert (die Drehung wird nie unterbrochen)
@@ -1491,7 +1491,7 @@ lastUpdateBox.textContent = new Date(tsNum).toLocaleTimeString('de-DE');
 } else { setLive(false); }
 
 if (liveWindMs !== null && typeof window.setWindText === 'function') {
-window.setWindText(liveWindMs.toFixed(1).replace('.', ',') + ' m/s');
+window.setWindText(liveWindMs.toFixed(1).replace('.', ',')); // v59: Einheit steht schon in der Zeile darueber
 }
 
 const isLiveValue = kw !== null;
@@ -1607,10 +1607,11 @@ const totalH = 6 * opts.pitch;
 svg.setAttribute('viewBox', '0 0 ' + (totalW + 4).toFixed(1) + ' ' + (totalH + 4).toFixed(1));
 svg.setAttribute('width', (totalW + 4).toFixed(1));
 svg.setAttribute('height', (totalH + 4).toFixed(1));
+svg.style.width = (totalW + 4).toFixed(1) + 'px'; svg.style.height = (totalH + 4).toFixed(1) + 'px'; // v59: feste Groesse (sonst streckt das globale svg{width:100%} die Ziffern)
 g.setAttribute('transform', 'translate(2,2)');
 renderDotText(g, text, opts);
 }
-setWindText('6,4 m/s');
+setWindText('6,4');
 window.setWindText = setWindText;
 })();
 </script>
