@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v60 (steht auch unten in der Anzeige) -->
+<!-- Version v61 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -162,6 +162,21 @@ border-left: 3px solid #ff4a3a; border-radius: 2px; white-space: nowrap; overflo
 .instrument-wrap { width: calc(min(92vmin, 720px) * var(--ds, 1) * var(--wf, 1)); height: calc(min(92vmin, 720px) * var(--ds, 1) * var(--wf, 1));
 transform: translate(max(0px, calc(var(--wcol, 0px) + (min(92vmin, 720px) * var(--ds, 1) * var(--wf, 1)) / 2 - 50vw)), var(--dy, 0px)); } /* v41: bei WEA-Spalte etwas kleiner und nach rechts */
 /* v41: Spalte "WEAs am Netz" links neben dem Instrument (gruen + drehend = speist ein, grau = nicht am Netz) */
+
+/* v61: Fallklappenanzeige: Leistung des anderen Parks (kW), links unter den WEAs */
+#flBox { position: fixed; left: 0; width: 61px; display: none; z-index: 3; pointer-events: none; text-align: center; font-family: var(--font-mono); }
+#flBox .fn { font-size: 7.5px; letter-spacing: .06em; font-weight: 700; margin-bottom: 3px; color: #e8a23a; }
+#flBox .fr { display: flex; gap: 1px; padding: 2px; border-radius: 3px; width: fit-content; margin: 0 auto; background: linear-gradient(#6e6c64, #45433c 40%, #211f1a); box-shadow: 0 1px 2px rgba(0,0,0,.7); }
+#flBox .fi { display: flex; gap: 1px; padding: 1px; background: #050505; border-radius: 2px; }
+#flBox .fk { position: relative; flex: none; width: 10px; height: 16px; border-radius: 1.5px; overflow: hidden; background: linear-gradient(#4a4c53, #26272c 49%, #0e0e10 51%, #1d1e22); box-shadow: 0 0 0 .5px #000, inset 0 .5px 0 rgba(255,255,255,.22); }
+#flBox .fk svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+#flBox .fk i { position: absolute; left: 0; right: 0; top: 7.5px; height: 1px; background: #000; box-shadow: 0 1px 0 rgba(255,255,255,.14); }
+#flBox .fk.fl { animation: flFlip .38s ease-in-out; }
+@keyframes flFlip { 0% { transform: scaleY(1); } 45% { transform: scaleY(.06); } 100% { transform: scaleY(1); } }
+#flBox .fb { display: flex; align-items: center; gap: 3px; margin-top: 3px; padding: 0 1px; }
+#flBox .fb b { flex: 1; height: 3px; border-radius: 2px; background: #4a2f12; overflow: hidden; display: block; }
+#flBox .fb b u { display: block; height: 100%; background: #e8a23a; text-decoration: none; }
+#flBox .fb span { font-size: 8.5px; font-weight: 600; color: #b8ada0; }
 #weaCol { position: fixed; left: 4px; top: 0; width: 48px; display: none; flex-direction: column; align-items: center; z-index: 3; pointer-events: none; font-family: var(--font-mono); }
 #weaCol .wi { display: flex; flex-direction: column; align-items: center; }
 #weaCol .wsym { position: relative; }
@@ -307,6 +322,7 @@ font-family: var(--font-mono); pointer-events: none;
 <div class="pgc" id="pgL"></div><div class="pgc" id="pgR"></div><div id="pgT">WINDVORHERSAGE</div>
 
 <div id="weaCol"></div>
+<div id="flBox"></div>
 <div id="weaTip"></div>
 <div class="instrument-wrap">
 <svg id="dial" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
@@ -407,7 +423,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v60</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v61</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1126,6 +1142,7 @@ vsOther.ts = parseInt(d.ts, 10) || 0;
 duLies(duOther, d);
 } catch (e) { vsOther.kw = null; duOther.g = NaN; }
 updateVs();
+flUpdate();
 }
 window.addEventListener('resize', layoutVs);
 
@@ -1419,6 +1436,45 @@ const neu = !weaZeigt;
 weaZeigt = true;
 if (neu || geomCh) { pgForce = true; layoutProg(); } else weaPlace();
 }
+
+// ---- v61: Fallklappenanzeige (Leistung des anderen Parks, kW) ----
+const FL_NAME = 'ROGE', FL_H = 52;
+const FL_D = {'0':'M1.2,0 H4.8 Q6,0 6,1.2 V10.8 Q6,12 4.8,12 H1.2 Q0,12 0,10.8 V1.2 Q0,0 1.2,0 Z','1':'M0.8,2.8 L3.6,0 V12','2':'M0.3,2 Q0.9,0 3,0 Q6,0 6,3.2 Q6,4.8 4,7 L0,12 H6.2','3':'M0.3,0 H5.7 L2.9,5 Q6,5 6,8.4 Q6,12 3,12 Q0.9,12 0,10','4':'M4.4,12 V0 L0,8.2 H6.4','5':'M5.7,0 H0.9 L0.4,5.3 Q1.5,4.6 3,4.6 Q6,4.6 6,8.3 Q6,12 3,12 Q0.9,12 0,10','6':'M5.4,1 Q4.6,0 3,0 Q0,0 0,4 V8 Q0,12 3,12 Q6,12 6,8.2 Q6,4.8 3,4.8 Q0.8,4.8 0,6.8','7':'M0,0 H6.1 L2.2,12','8':'M3,0 Q0.5,0 0.5,3 Q0.5,5.9 3,6 Q5.5,5.9 5.5,3 Q5.5,0 3,0 Z M3,6 Q0,6.1 0,9 Q0,12 3,12 Q6,12 6,9 Q6,6.1 3,6 Z'};
+FL_D['9'] = FL_D['6'];
+const flBox = document.getElementById('flBox');
+let flOn = false, flTxt = '', flBuilt = false, flCnt = 0;
+function flDigit(ch) {
+if (ch === ' ') return '';
+const id = 'fg' + (++flCnt), t = ch === '9' ? ' transform="rotate(180 3 6)"' : '';
+return '<svg viewBox="-1.6 -1.2 9.2 14.4"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="12"><stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#ffe9a6"/><stop offset=".52" stop-color="#e9b44a"/><stop offset="1" stop-color="#ffd877"/></linearGradient></defs>' +
+'<g' + t + ' fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + FL_D[ch] + '" stroke="#e8a23a" stroke-opacity=".55" stroke-width="2.9" style="filter:blur(.9px)"/><path d="' + FL_D[ch] + '" stroke="#000" stroke-width="2.35"/><path d="' + FL_D[ch] + '" stroke="url(#' + id + ')" stroke-width="1.5"/></g></svg>';
+}
+function flUpdate() {
+const fresh = vsOther.kw !== null && vsOther.ts > 0 && Date.now() - vsOther.ts < VS_FRESH_MS;
+const an = fresh && weaCol.style.display === 'flex';
+if (fresh !== flOn) { flOn = fresh; weaPlace(); return; } // Platz fuer die Anzeige neu verteilen
+if (!an) { flBox.style.display = 'none'; return; }
+const kw = Math.max(0, Math.round(vsOther.kw));
+const txt = String(Math.min(kw, 99999)).padStart(5, ' ');
+if (!flBuilt) {
+flBox.innerHTML = '<div class="fn">' + FL_NAME + '</div><div class="fr"><div class="fi">' + '<div class="fk"><i></i></div>'.repeat(5) + '</div></div><div class="fb"><b><u></u></b><span>kW</span></div>';
+flBuilt = true; flTxt = ' ';
+}
+const cells = flBox.querySelectorAll('.fk');
+for (let i = 0; i < 5; i++) {
+if (txt[i] === flTxt[i]) continue;
+const c = cells[i], ch = txt[i];
+if (flTxt === ' ' || flBox.style.display === 'none') { c.innerHTML = flDigit(ch) + '<i></i>'; continue; } // erster Aufbau: ohne Umklappen
+c.classList.remove('fl'); void c.offsetWidth; c.classList.add('fl');
+setTimeout(function () { c.innerHTML = flDigit(ch) + '<i></i>'; }, 150);
+}
+flTxt = txt;
+flBox.querySelector('.fb u').style.width = Math.max(0, Math.min(100, kw / VS_NENN_KW[VS_MY === 'langendorf' ? 'roge' : 'langendorf'] * 100)) + '%';
+const r = weaCol.getBoundingClientRect();
+flBox.style.top = Math.round(r.bottom + 6) + 'px';
+flBox.style.display = 'block';
+}
+setInterval(flUpdate, 20000);
 function weaPlace() {
 if (!weaList || !weaList.length) return;
 const wr = document.querySelector('.instrument-wrap').getBoundingClientRect();
@@ -1428,6 +1484,7 @@ const r = pgL.getBoundingClientRect();
 if (r.left < WEA_W) { if (r.top < wr.top + wr.height * 0.5) top = Math.max(top, r.bottom + 4); else bottom = Math.min(bottom, r.top - 4); }
 }
 if (alarmBox.style.display !== 'none') bottom = Math.min(bottom, alarmBox.getBoundingClientRect().top - 4);
+if (flOn) bottom -= FL_H;
 const n = weaList.length, avail = Math.max(0, bottom - top);
 const pitch = Math.max(30, Math.min(46, Math.floor(avail / n)));
 const t = top + Math.max(0, (avail - pitch * n) / 2);
@@ -1444,6 +1501,7 @@ el.style.height = pitch + 'px';
 });
 }
 weaCol.style.display = 'flex';
+flUpdate();
 }
 window.addEventListener('resize', layoutProg);
 setInterval(updateProg, 60000); // alte Zeitpunkte nachziehen
