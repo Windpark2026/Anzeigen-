@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v63 (steht auch unten in der Anzeige) -->
+<!-- Version v64 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -416,7 +416,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v63</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v64</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1451,7 +1451,8 @@ const w = 5 * FL_W + 4 * FL_GAP + 2 * FL_PAD, h = FL_HT + 2 * FL_PAD;
 let h1 = '<defs><linearGradient id="flFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4c53"/><stop offset=".49" stop-color="#26272c"/><stop offset=".51" stop-color="#0e0e10"/><stop offset="1" stop-color="#1d1e22"/></linearGradient>' +
 '<linearGradient id="flDg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="12"><stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#ffe9a6"/><stop offset=".52" stop-color="#e9b44a"/><stop offset="1" stop-color="#ffd877"/></linearGradient>' +
 '<linearGradient id="flBz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d79a"/><stop offset=".4" stop-color="#c9a45c"/><stop offset="1" stop-color="#8a6a2e"/></linearGradient></defs>';
-h1 += '<text x="200" y="' + (FL_Y0 - 11.2) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.8" font-weight="700" letter-spacing=".5" fill="' + FL_C + '">' + FL_NAME + '</text><text x="200" y="' + (FL_Y0 - 4) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.6" letter-spacing=".3" fill="#f6f6f0">(externer Park)</text>';
+h1 += '<rect x="170" y="' + (FL_Y0 - 16) + '" width="60" height="' + (h + 16 + 9.5) + '" rx="3.5" fill="#1c1914" fill-opacity=".78" stroke="#c9a45c" stroke-opacity=".7" stroke-width=".6"/>';
+h1 += '<text x="200" y="' + (FL_Y0 - 10) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.2" font-weight="700" letter-spacing=".4" fill="' + FL_C + '">' + FL_NAME + '</text><text x="200" y="' + (FL_Y0 - 3.6) + '" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="5.9" letter-spacing=".2" fill="#f6f6f0">(externer Park)</text>';
 h1 += '<rect x="' + FL_X0 + '" y="' + FL_Y0 + '" width="' + w + '" height="' + h + '" rx="3.5" fill="url(#flBz)" stroke="#000" stroke-opacity=".6" stroke-width=".6"/>';
 h1 += '<rect x="' + (FL_X0 + 1.6) + '" y="' + (FL_Y0 + 1.6) + '" width="' + (w - 3.2) + '" height="' + (h - 3.2) + '" rx="2" fill="#050505"/>';
 for (let i = 0; i < 5; i++) h1 += '<g class="flk" id="flk' + i + '">' + flCell(i, ' ') + '</g>';
