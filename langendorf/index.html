@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v68 (steht auch unten in der Anzeige) -->
+<!-- Version v70 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -423,7 +423,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v68</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v70</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1456,8 +1456,9 @@ st.textContent = '#kOv{position:fixed;inset:0;z-index:60;background:#070d18;disp
 '.km .tw{stroke:#8f9aa3}.km.on .tw{stroke:#3ddc84}.km.def .tw{stroke-dasharray:1.6 1.4}.km .bl{fill:url(#kgOff);stroke:#1b242b}.km.on .bl{fill:url(#kgOn);stroke:#0b2b1c}.km.def .bl{fill:none;stroke:#8f9aa3;stroke-dasharray:1.6 1.4}' +
 '.km .hb{stroke:#8f9aa3}.km.on .hb{stroke:#3ddc84}.km .hc{fill:#aab4bc}.km.on .hc{fill:#9af0bf}.km .r{transform-origin:0 0}.km.on .r{animation:kSp 10s linear infinite}@keyframes kSp{to{transform:rotate(360deg)}}' +
 '.km .wp{transform-origin:0 0;transition:transform 1.2s ease-in-out}.km.off .ra,.km.def .ra,.km.off .rs,.km.def .rs{display:none}' +
-'.km .nm{position:absolute;left:-34px;width:68px;top:calc(31px*var(--ks) + 2px);text-align:center;font-size:11px;font-weight:700;line-height:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}' +
+'.km .nm{position:absolute;left:-45px;width:90px;top:calc(31px*var(--ks) + 2px);text-align:center;font-size:11px;font-weight:700;line-height:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}' +
 '.km .nm b{display:none;margin-top:1px;padding:0 5px;border-radius:6px;background:rgba(5,10,20,.82);color:#e8f4ea;font-weight:600;font-size:10px;text-shadow:none}#kOv.z .km .nm b{display:inline-block}' +
+'#kOv.cmp .wl{display:none}' +
 '#kClose{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:6;padding:9px 24px;border-radius:20px;border:1px solid #c9a24a;background:rgba(10,20,40,.92);color:#e8c870;font-size:13px;font-weight:600;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
 '#kZ{position:absolute;right:10px;bottom:46px;display:flex;flex-direction:column;gap:8px;z-index:5}#kZ span{width:40px;height:40px;border-radius:20px;border:1px solid #c9a24a;background:rgba(10,20,40,.85);color:#e8c870;text-align:center;line-height:38px;font-size:22px;font-weight:600;cursor:pointer}' +
 '#kFt span{white-space:nowrap}#kFt{flex:none;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));color:#9aa6b2;font-size:9.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:1px solid rgba(201,162,74,.25)}' +
@@ -1472,7 +1473,7 @@ Object.keys(K_POS).forEach(function (n) { mk += '<div class="km off" data-n="' +
 '<g class="r">' + kBlade('') + kBlade('rotate(120)') + kBlade('rotate(240)') + '</g>' +
 '<circle class="hb" r="3.4" fill="#12202a" stroke-width=".8"/><circle class="hc" r="2.1" stroke="#08130f" stroke-width=".5"/><circle r=".7" fill="#08130f"/>' +
 '<g class="wp" style="display:none"><path d="M-4.6 -26.6L0 -17.6L4.6 -26.6L0 -23.8Z" fill="#D23AE7" stroke="#08130f" stroke-width=".7" stroke-linejoin="round"/></g></svg>' +
-'<div class="nm">' + parseInt(n, 10) + '<br><b>–</b></div></div>'; });
+'<div class="nm"><span class="wl">WEA </span>' + parseInt(n, 10) + '<br><b>–</b></div></div>'; });
 kOv = document.createElement('div'); kOv.id = 'kOv';
 kOv.innerHTML = '<svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none"><defs><radialGradient id="kgDisc" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#16303a" stop-opacity=".92"/><stop offset="1" stop-color="#050b14" stop-opacity=".92"/></radialGradient>' +
 '<linearGradient id="kgOn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7bf0b0"/><stop offset="1" stop-color="#1fae5f"/></linearGradient>' +
@@ -1506,6 +1507,9 @@ const z = K_ZS[kZi], cx = kSc.scrollLeft + kSc.clientWidth / 2, cy = kSc.scrollT
 kIn.style.width = Math.round(w0 * z) + 'px';
 kOv.style.setProperty('--ks', z <= 1 ? '.55' : z < 2 ? '.85' : '1');
 kOv.classList.toggle('z', z > 1);
+(function () { const W = kIn.offsetWidth, H = kIn.offsetHeight, ks = Object.keys(K_POS); let m = 1e9;
+for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const dx = (K_POS[ks[i]][0] - K_POS[ks[j]][0]) * W / 100, dy = (K_POS[ks[i]][1] - K_POS[ks[j]][1]) * H / 100; m = Math.min(m, Math.sqrt(dx * dx + dy * dy)); }
+kOv.classList.toggle('cmp', m < 50); })();
 if (kLay0) { kLay0 = false; kSc.scrollLeft = 0; kSc.scrollTop = 0; }
 else { kSc.scrollLeft = cx / ow * kIn.offsetWidth - kSc.clientWidth / 2; kSc.scrollTop = cy / oh * kIn.offsetHeight - kSc.clientHeight / 2; }
 }
@@ -1597,12 +1601,22 @@ flG.innerHTML = h1;
 document.body.appendChild(flG); // v66: Anzeige rechts unten, ausserhalb des Instruments
 flBarU = w - 15; flBuilt = true; flTxt = ' ';
 }
-function flPos() {
+function flPos() { // v70: Anzeige des anderen Parks haelt Abstand zum Instrument (Kreis); wenn noetig tiefer und kleiner
 const wr = document.querySelector('.instrument-wrap').getBoundingClientRect();
-const wpx = Math.round(Math.min(112, window.innerWidth * 0.26)), hpx = Math.round(wpx * 58 / 84);
-let bt = wr.bottom + 52;
-if (alarmBox.style.display !== 'none') bt = Math.min(bt, alarmBox.getBoundingClientRect().top - 4);
-flG.style.width = wpx + 'px'; flG.style.height = hpx + 'px'; flG.style.top = Math.round(bt - hpx) + 'px';
+const cx = wr.left + wr.width / 2, cy = wr.top + wr.height / 2, R = wr.width * 0.49 + 3, W = window.innerWidth;
+let lim = window.innerHeight - 4;
+if (alarmBox.style.display !== 'none') lim = Math.min(lim, alarmBox.getBoundingClientRect().top - 4);
+const w0 = Math.round(Math.min(112, W * 0.26));
+let w = w0, h = 0, top = 0;
+for (let k = 0; k < 11; k++) {
+w = Math.max(54, Math.round(w0 * (1 - 0.06 * k))); h = Math.round(w * 58 / 84);
+const left = W - 6 - w, dx = Math.max(0, left - cx);
+const need = dx >= R ? -1e9 : cy + Math.sqrt(R * R - dx * dx) + 2;
+top = Math.max(Math.min(wr.bottom + 52, lim) - h, need);
+if (top + h <= lim) break;
+}
+if (top + h > lim) top = lim - h;
+flG.style.width = w + 'px'; flG.style.height = h + 'px'; flG.style.top = Math.round(top) + 'px';
 }
 window.addEventListener('resize', function () { if (flBuilt) flPos(); });
 function flUpdate() {
