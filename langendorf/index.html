@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v76 (steht auch unten in der Anzeige) -->
+<!-- Version v77 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -433,7 +433,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v76</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v77</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1615,6 +1615,18 @@ document.body.appendChild(f);
 f.style.display = 'block';
 } catch (e) { location.replace(otherUrl()); }
 });
+// v77: kam die App nach laengerer Pause (> 30 s im Hintergrund) zurueck, wieder den eigenen Park zeigen (Rahmen mit dem anderen Park ausblenden)
+if (window.parent === window) {
+let away = 0;
+const gone = function () { if (!away) away = Date.now(); };
+const back = function () {
+if (away && Date.now() - away > 30000) { const f = document.getElementById('wFr'); if (f) f.style.display = 'none'; }
+away = 0;
+};
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') gone(); else back(); });
+window.addEventListener('pagehide', gone);
+window.addEventListener('pageshow', back);
+}
 const bs = document.createElement('style');
 bs.textContent = '#wBtn{position:fixed;right:8px;bottom:calc(3px + var(--sab, env(safe-area-inset-bottom, 0px)));z-index:7;display:none;align-items:center;gap:6px;height:22px;padding:0 9px 0 11px;border-radius:11px;border:1px solid rgba(232,162,58,.8);background:rgba(10,18,30,.82);color:#e8a23a;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}@media (max-width:450px){#wBtn{display:flex}}';
 document.head.appendChild(bs); document.body.appendChild(b);
