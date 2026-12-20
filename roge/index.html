@@ -1,12 +1,13 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v75 (steht auch unten in der Anzeige) -->
+<!-- Version v76 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>if (/Android/i.test(navigator.userAgent)) document.documentElement.style.setProperty('--sab', '0px');</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -38,7 +39,7 @@ body {
 background: radial-gradient(ellipse at center, #14100b 0%, #0b0906 70%, #030202 100%);
 display:flex; align-items:center; justify-content:center;
 padding-top: env(safe-area-inset-top,0px);
-padding-bottom: env(safe-area-inset-bottom,0px);
+padding-bottom: var(--sab, env(safe-area-inset-bottom, 0px));
 position:fixed; inset:0; height:auto;
 }
 .instrument-wrap {
@@ -127,7 +128,7 @@ border: 1.4px solid #6fe3d0; opacity: 0.85;
 
 /* Meldungen: Alarme (rot) und Warnungen (gelb) unter dem Instrument */
 #alarmBox {
-position: fixed; left: 12px; right: 12px; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+position: fixed; left: 12px; right: 12px; bottom: calc(26px + var(--sab, env(safe-area-inset-bottom, 0px)));
 display: none; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: 10.5px;
 color: #ffe3de; pointer-events: none;
 }
@@ -425,7 +426,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v75</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v76</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1222,7 +1223,7 @@ else {
 pgL.style.top = pgR.style.top = 'auto';
 // Sind Alarme/Warnungen unter dem Instrument sichtbar, sitzen die Spalten darueber, nie auf den Meldungen
 const alarmOben = alarmBox.style.display !== 'none' ? window.innerHeight - alarmBox.getBoundingClientRect().top + 6 : 0;
-pgL.style.bottom = pgR.style.bottom = alarmOben > 0 ? Math.round(alarmOben) + 'px' : 'calc(8px + env(safe-area-inset-bottom, 0px))';
+pgL.style.bottom = pgR.style.bottom = alarmOben > 0 ? Math.round(alarmOben) + 'px' : 'calc(8px + var(--sab, env(safe-area-inset-bottom, 0px)))';
 }
 const inScreen = cols.every(function (c) { const r = c.getBoundingClientRect(); return r.bottom <= window.innerHeight - 6 && r.top > 0; });
 const ueberKopf = pos === 'unten' ? cols.every(function (c) { return c.getBoundingClientRect().top > topPx; }) : true;
@@ -1475,7 +1476,7 @@ st.textContent = '#kOv{position:fixed;inset:0;z-index:60;background:#070d18;disp
 '#kOv.cmp .wl{display:none}' +
 '#kClose{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:6;padding:9px 24px;border-radius:20px;border:1px solid #c9a24a;background:rgba(10,20,40,.92);color:#e8c870;font-size:13px;font-weight:600;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
 '#kZ{position:absolute;right:10px;bottom:46px;display:flex;flex-direction:column;gap:8px;z-index:5}#kZ span{width:40px;height:40px;border-radius:20px;border:1px solid #c9a24a;background:rgba(10,20,40,.85);color:#e8c870;text-align:center;line-height:38px;font-size:22px;font-weight:600;cursor:pointer}' +
-'#kFt span{white-space:nowrap}#kFt{flex:none;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));color:#9aa6b2;font-size:9.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:1px solid rgba(201,162,74,.25)}' +
+'#kFt span{white-space:nowrap}#kFt{flex:none;padding:6px 12px calc(6px + var(--sab, env(safe-area-inset-bottom, 0px)));color:#9aa6b2;font-size:9.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;border-top:1px solid rgba(201,162,74,.25)}' +
 '#kFt .kl{display:inline-block;width:9px;height:9px;border-radius:5px;border:2px solid #e8a23a;vertical-align:-1px}#kFt .kp{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #D23AE7;vertical-align:-1px;margin-left:6px}' +
 '#kTip { position: fixed; z-index: 6; display: none; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; line-height: 1.25; padding: 8px 11px 9px; border-radius: 7px; background: rgba(8, 14, 18, 0.96); border: 1px solid #3ddc84; color: #bfeccf; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.6); pointer-events: none; } #kTip .th { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid rgba(61,220,132,0.3); } #kTip .th b { color: #3ddc84; font-weight: 700; font-size: 13px; } #kTip .th span { color: #e6fff0; font-weight: 600; } #kTip .te { padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid rgba(61,220,132,0.3); } #kTip .te .tl { width: 88px; } #kTip .te .tv b { font-weight: 600; color: #e6fff0; } #kTip .tr { display: flex; align-items: center; gap: 8px; margin-top: 4px; } #kTip .tl { width: 52px; flex: none; color: #7fb99a; font-size: 10.5px; letter-spacing: 0.04em; } #kTip .tv { color: #e6fff0; } #kTip .tv em { font-style: normal; color: #8fb3a0; margin-left: 5px; font-size: 11px; } #kTip .ta { width: 14px; height: 14px; flex: none; display: block; } #kTip .ta.w { color: #D23AE7; } #kTip .ta.g { color: #3ddc84; } #kTip .tp { display: flex; justify-content: space-between; gap: 3px; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(61,220,132,0.3); font-size: 9.5px; color: #8fb3a0; white-space: nowrap; } #kTip .tp b { color: #e6fff0; font-weight: 600; } #kTip .tpl { color: #7fb99a; letter-spacing: 0.02em; flex: 0 0 100%; text-align: center; } #kTip .tp { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; row-gap: 3px; column-gap: 14px; } #kTip .tpl { grid-column: 1 / -1; flex: none; text-align: center; } #kTip .kompass { margin-left: 4px; flex: none; width: 96px; height: 96px; } #kTip .dr { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(61,220,132,0.3); } #kTip .rl { width: 66px; } #kTip .dh { text-align: center; color: #7fb99a; font-size: 9.5px; letter-spacing: 0.7em; text-indent: 0.7em; text-transform: uppercase; margin-bottom: 1px; } #kTip .ri { display: block; flex: none; } #kTip .rbar { flex: 1 1 auto; min-width: 46px; height: 5px; border-radius: 3px; background: #12303a; position: relative; overflow: hidden; } #kTip .rbar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #1f9f5c, #3ddc84); } #kTip .rbar u.g { background: linear-gradient(90deg, #b08a30, #e8c870); } #kTip .rv { min-width: 70px; text-align: right; color: #e6fff0; } #kTip .rv i { font-style: normal; color: #8fb3a0; font-size: 9.5px; margin-left: 3px; } #kTip{z-index:70;position:fixed;display:none}';
 document.head.appendChild(st);
@@ -1576,7 +1577,7 @@ const b = document.createElement('div'); b.id = 'kBtn';
 b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte';
 b.addEventListener('click', kOpen);
 const bs = document.createElement('style');
-bs.textContent = '#kBtn{position:fixed;left:8px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 8px;border-radius:11px;border:1px solid rgba(201,162,74,.7);background:rgba(10,18,30,.82);color:#e8c870;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}#kBtn svg{width:13px;height:13px}';
+bs.textContent = '#kBtn{position:fixed;left:8px;bottom:calc(3px + var(--sab, env(safe-area-inset-bottom, 0px)));z-index:7;display:flex;align-items:center;gap:5px;height:22px;padding:0 10px 0 8px;border-radius:11px;border:1px solid rgba(201,162,74,.7);background:rgba(10,18,30,.82);color:#e8c870;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}#kBtn svg{width:13px;height:13px}';
 document.head.appendChild(bs); document.body.appendChild(b);
 })();
 
@@ -1605,7 +1606,7 @@ f.style.display = 'block';
 } catch (e) { location.replace(otherUrl()); }
 });
 const bs = document.createElement('style');
-bs.textContent = '#wBtn{position:fixed;right:8px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:7;display:none;align-items:center;gap:6px;height:22px;padding:0 9px 0 11px;border-radius:11px;border:1px solid rgba(201,162,74,.7);background:rgba(10,18,30,.82);color:#e8c870;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}@media (max-width:450px){#wBtn{display:flex}}';
+bs.textContent = '#wBtn{position:fixed;right:8px;bottom:calc(3px + var(--sab, env(safe-area-inset-bottom, 0px)));z-index:7;display:none;align-items:center;gap:6px;height:22px;padding:0 9px 0 11px;border-radius:11px;border:1px solid rgba(201,162,74,.7);background:rgba(10,18,30,.82);color:#e8c870;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}@media (max-width:450px){#wBtn{display:flex}}';
 document.head.appendChild(bs); document.body.appendChild(b);
 })();
 
@@ -1882,4 +1883,4 @@ window.setWindText = setWindText;
 </script>
 
 </body>
-</html
+</html>
