@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- LANGENDORF - 8 x GE-1,5sl - Seite: langendorf/index.html -->
-<!-- Version v74 (steht auch unten in der Anzeige) -->
+<!-- Version v75 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -432,7 +432,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6fe3d0" stroke="#0a1420" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v74</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#e8f2f0" opacity="0.5">v75</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1595,11 +1595,24 @@ document.head.appendChild(bs); document.body.appendChild(b);
 const MINE = 'langendorf', OTHER = 'roge';
 const b = document.createElement('div'); b.id = 'wBtn';
 b.innerHTML = 'Roge<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>';
-b.addEventListener('click', function () {
+function otherUrl() {
 let p = location.pathname;
 const re = new RegExp('/' + MINE + '(/index\\.html|/)?$');
 p = re.test(p) ? p.replace(re, '/' + OTHER + '$1') : '../' + OTHER + '/';
-location.replace(p + location.search);
+return p + location.search;
+}
+// v75: kein Seitenwechsel (iOS oeffnet dabei die Leiste/Safari), sondern die andere Anlage in einem Vollbild-Rahmen ueber dieser Seite ein-/ausblenden
+b.addEventListener('click', function () {
+try {
+if (window.parent !== window) { const f = window.parent.document.getElementById('wFr'); if (f) { f.style.display = 'none'; return; } }
+let f = document.getElementById('wFr');
+if (!f) {
+f = document.createElement('iframe'); f.id = 'wFr'; f.src = otherUrl();
+f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:90;background:#000;display:none';
+document.body.appendChild(f);
+}
+f.style.display = 'block';
+} catch (e) { location.replace(otherUrl()); }
 });
 const bs = document.createElement('style');
 bs.textContent = '#wBtn{position:fixed;right:8px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:7;display:none;align-items:center;gap:6px;height:22px;padding:0 9px 0 11px;border-radius:11px;border:1px solid rgba(232,162,58,.8);background:rgba(10,18,30,.82);color:#e8a23a;font:600 11px/1 var(--font-mono,monospace);cursor:pointer;-webkit-tap-highlight-color:transparent}@media (max-width:450px){#wBtn{display:flex}}';
