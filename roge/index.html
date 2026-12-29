@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v77 (steht auch unten in der Anzeige) -->
+<!-- Version v78 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -285,6 +285,13 @@ font-family: var(--font-mono); pointer-events: none;
 #duBox .dti { font-size: 9.5px; letter-spacing: 0.14em; color: #c9b07a; line-height: 10px; height: 10px; text-align: center; white-space: nowrap; overflow: hidden; }
 #duBox svg { display: block; margin-top: 2px; overflow: visible; }
 #duBox svg text { font-family: var(--font-mono), monospace; }
+
+/* v78: Hinweisstreifen "DWT-Daten fehlen" ganz oben (verdeckt das Instrument nicht, faengt keine Taps ab) */
+#dwtBar { position: fixed; left: 8px; right: 8px; top: calc(3px + env(safe-area-inset-top, 0px)); z-index: 70; display: none; box-sizing: border-box;
+padding: 3px 8px; border-radius: 5px; text-align: center; font: 600 11px/1.25 'IBM Plex Mono', monospace; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+#dwtBar.teil { background: rgba(190,105,10,.95); color: #fff1d6; }
+#dwtBar.total { background: rgba(120,20,14,.94); color: #ffd9d2; border: 1px solid rgba(255,122,102,.55); padding: 2px 7px; }
 </style>
 </head>
 <body>
@@ -426,7 +433,7 @@ font-family: var(--font-mono); pointer-events: none;
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v77</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v78</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1733,7 +1740,7 @@ let kw = null;
 let liveYieldMwh = null;
 let liveWindMs = null;
 let serverDayMax = null, serverDayMaxTs = 0;
-let liveMeldungen = null, dataTs = 0, weaDaten = null;
+let liveMeldungen = null, dataTs = 0, weaDaten = null, claVisInfo = null;
 if (endpoint) {
 try {
 const res = await fetch(endpoint, { cache: 'no-store' });
@@ -1755,6 +1762,8 @@ if (Array.isArray(data.prognose)) { pgData = data.prognose; pgTs = parseInt(data
 dataTs = parseInt(data.ts, 10) || 0;
 duLies(duMy, data);
 weaDaten = Array.isArray(data.weas) ? data.weas : null;
+// v78: claVis meldet veraltete Daten (Script 18.26): Liste der betroffenen WEA, ganzer Park ja/nein, seit wann
+claVisInfo = (data.claVis_alter_min !== undefined && data.claVis_alter_min !== null) ? { min: parseFloat(data.claVis_alter_min) || 0, seit: parseInt(data.claVis_seit_ts, 10) || 0, nums: Array.isArray(data.claVis_veraltet) ? data.claVis_veraltet : [], gesamt: data.claVis_gesamt === 1 || data.claVis_gesamt === true } : null;
 if (data.tagesmax_kw !== undefined && data.tagesmax_kw !== null && data.tagesmax_tag === todayKey()) {
 const m = parseFloat(data.tagesmax_kw);
 if (!isNaN(m)) { serverDayMax = m; serverDayMaxTs = parseInt(data.tagesmax_ts, 10) || 0; }
@@ -1775,6 +1784,7 @@ window.setWindText(liveWindMs.toFixed(1).replace('.', ',')); // v59: Einheit ste
 const isLiveValue = kw !== null;
 const datenAlt = isLiveValue && dataTs > 0 && Date.now() - dataTs > NULL_NACH_MS;
 const frisch = isLiveValue && !datenAlt; // nur frische Daten gelten als aktueller Messwert
+window.__cv = { info: claVisInfo, frisch: frisch }; // v78: fuer den Streifen "DWT-Daten fehlen"
 renderMeldungen(isLiveValue ? liveMeldungen : null, dataTs);
 weaRender(frisch ? weaDaten : null);
 setStale(!isLiveValue || (dataTs > 0 && Date.now() - dataTs > 5 * 60 * 1000));
@@ -1894,5 +1904,81 @@ window.setWindText = setWindText;
 })();
 </script>
 
+
+<div id="dwtBar" role="status" aria-live="polite"></div>
+<script>
+/* v78: Streifen "DWT-Daten fehlen". Datenquelle: Script 18.26 (claVis_veraltet, claVis_gesamt, claVis_alter_min, claVis_seit_ts); alte Scripts senden diese Felder nicht -> kein Streifen. */
+(function () {
+const NAME = 'ROGE';
+const bar = document.getElementById('dwtBar');
+let last = '', seitFix = 0;
+const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+function liste(a) {
+const n = a.map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); }).sort(function (x, y) { return x - y; });
+const out = []; let i = 0;
+while (i < n.length) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++; out.push(j > i + 0 ? (p2(n[i]) + (j > i + 1 ? '\u2013' : ', ') + p2(n[j])) : p2(n[i])); i = j + 1; }
+return out.join(', ');
+}
+function fit() {
+let fs = 11; bar.style.fontSize = fs + 'px';
+while (bar.scrollWidth > bar.clientWidth + 1 && fs > 8) { fs -= 0.5; bar.style.fontSize = fs + 'px'; }
+return fs;
+}
+function render() {
+const cv = window.__cv, i = (cv && cv.frisch) ? cv.info : null;
+if (!i) { seitFix = 0; if (last !== '') { last = ''; bar.style.display = 'none'; } return; }
+let t, kl;
+if (i.gesamt) {
+kl = 'total';
+seitFix = seitFix ? Math.min(seitFix, i.seit) : i.seit;
+const d = new Date(seitFix), h = new Date();
+const heute = d.getFullYear() === h.getFullYear() && d.getMonth() === h.getMonth() && d.getDate() === h.getDate();
+t = NAME + ': keine DWT-Daten seit ' + (heute ? '' : p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '. ') + p2(d.getHours()) + ':' + p2(d.getMinutes());
+} else {
+kl = 'teil'; seitFix = 0;
+const l = liste(i.nums);
+t = NAME + ': ' + (l ? 'WEA ' + l : 'Teil der Anlagen') + ' \u2013 DWT-Daten fehlen, Leistung unvollst\u00e4ndig';
+}
+if (t !== last) {
+last = t; bar.className = kl; bar.textContent = t; bar.style.display = 'block';
+if (fit() < 9.5 && kl === 'teil') { bar.textContent = t.replace(/, Leistung unvollständig$/, ''); fit(); } // zu lang fuer schmale Anzeigen: Kurzfassung
+}
+}
+setInterval(render, 1000);
+window.addEventListener('resize', function () { last = ''; });
+})();
+</script>
+
+<script>
+/* v78: Namensschriftzug "DESIGN HOLGER EBERT" im Bogen unter der Versionsnummer, daneben zwei kleine Rotorsymbole (drehen sehr langsam; bei "Bewegung reduzieren" stehen sie still) */
+(function () {
+const COL = '#d9c28a', R = 174.0, FS = 5.6, SZ = 6.5, GAP = 7;
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('dial');
+if (!svg) return;
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bauen() {
+try {
+const alt = document.getElementById('sigG'); if (alt) alt.remove();
+const g = document.createElementNS(NS, 'g'); g.id = 'sigG'; g.setAttribute('pointer-events', 'none');
+g.innerHTML = '<defs><path id="sigP" d="M ' + (200 - R) + ',200 A ' + R + ',' + R + ' 0 0 0 ' + (200 + R) + ',200"/></defs>' +
+'<text id="sigT" style="font-family:var(--font-display)" font-size="' + FS + '" fill="' + COL + '" letter-spacing="2.2" opacity=".88"><textPath href="#sigP" startOffset="50%" text-anchor="middle">DESIGN HOLGER EBERT</textPath></text>';
+svg.appendChild(g);
+const L = document.getElementById('sigT').getComputedTextLength();
+const phi = (L / 2 + GAP) / R, deg = phi * 180 / Math.PI;
+[1, -1].forEach(function (sg, k) {
+const rr = R - FS * 0.36, xx = 200 + sg * rr * Math.sin(phi), yy = 200 + rr * Math.cos(phi);
+const e = document.createElementNS(NS, 'g');
+e.setAttribute('transform', 'translate(' + xx.toFixed(2) + ',' + yy.toFixed(2) + ') rotate(' + (-sg * deg).toFixed(2) + ') scale(' + (SZ / 24).toFixed(4) + ') translate(-12,-12)');
+e.innerHTML = '<g><g fill="none" stroke="' + COL + '" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M12 12V2.5M12 12l8.2 4.7M12 12l-8.2 4.7"/></g><circle cx="12" cy="12" r="2.4" fill="' + COL + '" opacity=".9"/>' +
+(reduce ? '' : '<animateTransform attributeName="transform" type="rotate" from="' + (k ? 60 : 0) + ' 12 12" to="' + (k ? 420 : 360) + ' 12 12" dur="' + (k ? 28 : 24) + 's" repeatCount="indefinite"/>') + '</g>';
+g.appendChild(e);
+});
+} catch (e) { }
+}
+bauen();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(bauen);
+})();
+</script>
 </body>
 </html>
