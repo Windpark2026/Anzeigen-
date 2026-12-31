@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v79 (steht auch unten in der Anzeige) -->
+<!-- Version v81 (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -287,11 +287,11 @@ font-family: var(--font-mono); pointer-events: none;
 #duBox svg text { font-family: var(--font-mono), monospace; }
 
 /* v79: Hinweisstreifen "DWT-Daten fehlen" ganz oben (verdeckt das Instrument nicht, faengt keine Taps ab) */
-#dwtBar { position: fixed; left: 8px; right: 8px; top: calc(3px + env(safe-area-inset-top, 0px)); z-index: 70; display: none; box-sizing: border-box;
-padding: 3px 8px; border-radius: 5px; text-align: center; font: 600 11px/1.25 'IBM Plex Mono', monospace; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+#dwtBar { position: fixed; left: 8px; right: 8px; top: calc(1px + env(safe-area-inset-top, 0px)); z-index: 70; display: none; box-sizing: border-box;
+padding: 1px 8px; border-radius: 4px; text-align: center; font: 600 10px/1.2 'IBM Plex Mono', monospace; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 #dwtBar.teil { background: rgba(190,105,10,.95); color: #fff1d6; }
-#dwtBar.total { background: rgba(120,20,14,.94); color: #ffd9d2; border: 1px solid rgba(255,122,102,.55); padding: 2px 7px; }
+#dwtBar.total { background: rgba(120,20,14,.94); color: #ffd9d2; box-shadow: inset 0 0 0 1px rgba(255,122,102,.55), 0 1px 4px rgba(0,0,0,.45); }
 </style>
 </head>
 <body>
@@ -433,7 +433,7 @@ pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v79</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v81</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -1920,7 +1920,7 @@ while (i < n.length) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] +
 return out.join(', ');
 }
 function fit() {
-let fs = 11; bar.style.fontSize = fs + 'px';
+let fs = 10; bar.style.fontSize = fs + 'px';
 while (bar.scrollWidth > bar.clientWidth + 1 && fs > 8) { fs -= 0.5; bar.style.fontSize = fs + 'px'; }
 return fs;
 }
@@ -1941,7 +1941,7 @@ t = NAME + ': ' + (l ? 'WEA ' + l : 'Teil der Anlagen') + ' \u2013 DWT-Daten feh
 }
 if (t !== last) {
 last = t; bar.className = kl; bar.textContent = t; bar.style.display = 'block';
-if (fit() < 9.5 && kl === 'teil') { bar.textContent = t.replace(/, Leistung unvollständig$/, ''); fit(); } // zu lang fuer schmale Anzeigen: Kurzfassung
+if (fit() < 9 && kl === 'teil') { bar.textContent = t.replace(/, Leistung unvollständig$/, ''); fit(); } // zu lang fuer schmale Anzeigen: Kurzfassung
 }
 }
 setInterval(render, 1000);
@@ -1950,10 +1950,10 @@ window.addEventListener('resize', function () { last = ''; });
 </script>
 
 <script>
-/* v79: Namensschriftzug "DESIGN HOLGER EBERT" im Bogen unter der Versionsnummer, daneben zwei kleine Rotorsymbole (drehen sehr langsam; bei "Bewegung reduzieren" stehen sie still).
+/* v81 (Rotoren etwas schneller, Streifen schmaler); v80 (Schrift Variante D: groesser, kraeftig, helle Farbe, dunkle Kontur; v79: Position nach echten Buchstaben): Namensschriftzug "DESIGN HOLGER EBERT" im Bogen unter der Versionsnummer, daneben zwei kleine Rotorsymbole (drehen sehr langsam; bei "Bewegung reduzieren" stehen sie still).
 Die Symbole sitzen nach den tatsaechlichen Buchstabenpositionen (Schrift geladen), nicht nach einer geschaetzten Textlaenge. */
 (function () {
-const COL = '#d9c28a', R = 174.0, FS = 5.6, SP = 2.2, SZ = 6.5, GAP = 8.5;
+const COL = '#f0dfa8', R = 174.0, FS = 6.6, SP = 1.8, SZ = 7.5, GAP = 9;
 const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('dial');
 if (!svg) return;
@@ -1963,7 +1963,7 @@ try {
 const alt = document.getElementById('sigG'); if (alt) alt.remove();
 const g = document.createElementNS(NS, 'g'); g.id = 'sigG'; g.setAttribute('pointer-events', 'none');
 g.innerHTML = '<defs><path id="sigP" d="M ' + (200 - R) + ',200 A ' + R + ',' + R + ' 0 0 0 ' + (200 + R) + ',200"/></defs>' +
-'<text id="sigT" style="font-family:var(--font-display)" font-size="' + FS + '" fill="' + COL + '" letter-spacing="' + SP + '" opacity=".88"><textPath href="#sigP" startOffset="50%" text-anchor="middle">DESIGN HOLGER EBERT</textPath></text>';
+'<text id="sigT" style="font-family:var(--font-display);font-weight:600" font-size="' + FS + '" fill="' + COL + '" letter-spacing="' + SP + '" stroke="#14100a" stroke-width="0.9" paint-order="stroke" stroke-linejoin="round"><textPath href="#sigP" startOffset="50%" text-anchor="middle">DESIGN HOLGER EBERT</textPath></text>';
 svg.appendChild(g);
 const T = document.getElementById('sigT'), n = T.getNumberOfChars();
 let a1 = NaN, a2 = NaN;
@@ -1976,8 +1976,8 @@ if (!(isFinite(a1) && isFinite(a2) && a2 > a1)) { const L = T.getComputedTextLen
 const a = q[0], k = q[1], rr = R - FS * 0.36, xx = 200 + rr * Math.sin(a), yy = 200 + rr * Math.cos(a);
 const e = document.createElementNS(NS, 'g');
 e.setAttribute('transform', 'translate(' + xx.toFixed(2) + ',' + yy.toFixed(2) + ') rotate(' + (-a * 180 / Math.PI).toFixed(2) + ') scale(' + (SZ / 24).toFixed(4) + ') translate(-12,-12)');
-e.innerHTML = '<g><g fill="none" stroke="' + COL + '" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M12 12V2.5M12 12l8.2 4.7M12 12l-8.2 4.7"/></g><circle cx="12" cy="12" r="2.4" fill="' + COL + '" opacity=".9"/>' +
-(reduce ? '' : '<animateTransform attributeName="transform" type="rotate" from="' + (k ? 60 : 0) + ' 12 12" to="' + (k ? 420 : 360) + ' 12 12" dur="' + (k ? 28 : 24) + 's" repeatCount="indefinite"/>') + '</g>';
+e.innerHTML = '<g><g fill="none" stroke="' + COL + '" stroke-width="2.6" stroke-linecap="round"><path d="M12 12V2.5M12 12l8.2 4.7M12 12l-8.2 4.7"/></g><circle cx="12" cy="12" r="2.6" fill="' + COL + '"/>' +
+(reduce ? '' : '<animateTransform attributeName="transform" type="rotate" from="' + (k ? 60 : 0) + ' 12 12" to="' + (k ? 420 : 360) + ' 12 12" dur="' + (k ? 20 : 17) + 's" repeatCount="indefinite"/>') + '</g>';
 g.appendChild(e);
 });
 } catch (e) { }
