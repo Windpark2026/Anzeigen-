@@ -1,6 +1,6 @@
 <!-- ================================================================== -->
 <!-- ROGE - 8 x ENERCON E70-1,8 - Seite: roge/index.html -->
-<!-- Version v82 (steht auch unten in der Anzeige) -->
+<!-- Version v84 (Nixie-Test unter dem Instrument) (steht auch unten in der Anzeige) -->
 <!-- ================================================================== -->
 <!DOCTYPE html>
 <html lang="de">
@@ -433,7 +433,7 @@ pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 <!-- Tagesspitze: Dreieck am Rand -->
 <g id="maxTriG" opacity="0"><polygon points="200,32 205.5,18 194.5,18" fill="#6aa7ee" stroke="#0a0907" stroke-width="0.8" stroke-linejoin="round"/></g>
 
-<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v82</text>
+<text id="verSvg" x="200" y="365" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="1" fill="#f0e6d2" opacity="0.5">v84</text>
 
 <!-- glass reflection on top -->
 <ellipse cx="150" cy="140" rx="150" ry="90" fill="url(#glassGrad)" clip-path="url(#faceClip)" transform="rotate(-18 150 140)"/>
@@ -776,34 +776,99 @@ return (cache[ch] = cv.toDataURL('image/png'));
 })();
 function renderYieldDigits(display) {
 const svg = document.getElementById('digitalYield');
-// Masse in SVG-Einheiten (1 Einheit = 2,72 Zeichenpixel)
-const K = 1 / 2.72, pitch = 19.4, sep = 5.6, top = 298;
-if (svg.dataset.wert !== display) {
-svg.dataset.wert = display;
 while (svg.firstChild) svg.removeChild(svg.firstChild);
-svg.removeAttribute('transform');
-let x = 200 - (9 * pitch + 2 * sep) / 2;
-for (const ch of display) {
-const istSep = ch === '.' || ch === ',';
-const mitte = x + (istSep ? sep : pitch) / 2;
-const img = document.createElementNS(NS, 'image');
-img.setAttribute('href', nixieZiffer(ch));
-img.setAttribute('x', (mitte - 29 * K).toFixed(2));
-img.setAttribute('y', top);
-img.setAttribute('width', (58 * K).toFixed(2));
-img.setAttribute('height', (126 * K).toFixed(2));
-svg.appendChild(img);
-x += istSep ? sep : pitch;
+const h = 24;
+let x = 0;
+for (let i = 0; i < display.length; i++) {
+const ch = display[i];
+if (ch === '.' || ch === ',') {
+x += drawYieldSep(svg, x, ch, h) + 2;
+} else {
+x += drawYieldDigit(svg, x, ch) + 3;
 }
-svg.setAttribute('role', 'img');
-svg.setAttribute('aria-label', display + ' MWh');
 }
+// gesamten Block innerhalb des Fensters (x 110-290, y 300-344) horizontal zentrieren
+const windowLeft = 110, windowWidth = 180, windowTop = 300, padY = 4;
+const startX = windowLeft + (windowWidth - x) / 2;
+svg.setAttribute('transform', 'translate(' + startX.toFixed(1) + ',' + (windowTop + padY).toFixed(1) + ')');
 const unit = document.getElementById('yieldUnit');
-unit.setAttribute('x', '200');
-unit.setAttribute('y', '344');
+unit.setAttribute('x', (windowLeft + windowWidth / 2).toFixed(1));
+unit.setAttribute('y', (windowTop + padY + h + 16).toFixed(1));
 unit.setAttribute('text-anchor', 'middle');
 unit.textContent = 'MWh GESAMTERTRAG';
+if (typeof window.__nixUnten === 'function') window.__nixUnten(display);
 }
+
+// ---- v84 (Test): Nixie-Anzeige des Gesamtertrags UNTER dem Instrument, mittig; die Ziffern im Instrument bleiben wie in v81 ----
+const nixBox = document.createElement('div');
+nixBox.id = 'nixBox';
+nixBox.style.cssText = 'position:fixed;z-index:4;display:none;pointer-events:none;white-space:nowrap;line-height:0;';
+document.body.appendChild(nixBox);
+let nixWert = '', nixS = 0, nixEinheitUrl = null;
+// Einheit "MWh" im gleichen Orange und mit gleichem Leuchten wie die Roehren
+function nixEinheit() {
+if (nixEinheitUrl) return nixEinheitUrl;
+const Z = 3, W = 112, H = 126;
+const k = document.createElement('canvas'); k.width = W * Z; k.height = H * Z;
+const c = k.getContext('2d'); c.scale(Z, Z);
+c.font = '500 46px Oswald, "Arial Narrow", Arial, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+const x0 = 6, y0 = 84;
+c.shadowColor = '#ff3c00'; c.shadowBlur = 10 * Z; c.fillStyle = 'rgba(255,60,0,0.45)'; c.fillText('MWh', x0, y0);
+c.shadowColor = '#ff5500'; c.shadowBlur = 4 * Z; c.fillStyle = 'rgba(255,100,10,0.95)'; c.fillText('MWh', x0, y0);
+c.shadowColor = 'transparent'; c.shadowBlur = 0;
+c.fillStyle = '#ff9a3a'; c.fillText('MWh', x0, y0);
+c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,225,180,0.75)'; c.lineWidth = 0.7; c.strokeText('MWh', x0, y0);
+return (nixEinheitUrl = k.toDataURL('image/png'));
+}
+function nixZeichnen(display) {
+if (!display) return;
+nixWert = display;
+const wr = document.querySelector('.instrument-wrap').getBoundingClientRect();
+if (!wr.width) return;
+const cx = wr.left + wr.width / 2, unten = wr.top + wr.height * 0.99;
+const alarmOben = (typeof alarmBox !== 'undefined' && alarmBox.style.display !== 'none') ? alarmBox.getBoundingClientRect().top : window.innerHeight - 28;
+const platz = alarmOben - unten - 3;
+const PITCH = 52.8, SEP = 15.2, EIN = 112;
+const fl = document.getElementById('flG'); // Fallklappe des anderen Parks (rechts unten am Instrument)
+const flR = fl && getComputedStyle(fl).display !== 'none' ? fl.getBoundingClientRect() : null;
+let s = Math.min(0.27, platz / 86), ok = false;
+for (let i = 0; i < 20 && s >= 0.15; i++) {
+const gesamt = (9 * PITCH + 2 * SEP + 8 + EIN) * s;
+const x0 = cx - gesamt / 2, top = unten + 2 - 9 * s;
+const imBild = x0 >= 4 && x0 + gesamt <= window.innerWidth - 4;
+const stoert = flR && (x0 < flR.right + 10 && x0 + gesamt > flR.left - 10 && top < flR.bottom && top + 95 * s > flR.top);
+if (imBild && !stoert) { ok = true; break; }
+s *= 0.94;
+}
+if (!ok) { nixBox.style.display = 'none'; nixS = 0; return; }
+const gesamt = (9 * PITCH + 2 * SEP + 8 + EIN) * s;
+nixBox.style.left = (cx - gesamt / 2).toFixed(1) + 'px';
+nixBox.style.top = (unten + 2 - 9 * s).toFixed(1) + 'px';
+nixBox.style.display = 'block';
+if (Math.abs(s - nixS) > 0.0005 || nixBox.dataset.wert !== display) {
+nixS = s; nixBox.dataset.wert = display;
+while (nixBox.firstChild) nixBox.removeChild(nixBox.firstChild);
+let x = 0;
+const add = function (src, links, breit) {
+const im = document.createElement('img'); im.src = src; im.alt = '';
+im.style.cssText = 'position:absolute;top:0;left:' + (links * s).toFixed(2) + 'px;width:' + (breit * s).toFixed(2) + 'px;height:' + (126 * s).toFixed(2) + 'px;';
+nixBox.appendChild(im);
+};
+for (const ch of display) {
+const istSep = ch === '.' || ch === ',';
+const b = istSep ? SEP : PITCH;
+add(nixieZiffer(ch), x + b / 2 - 29, 58);
+x += b;
+}
+add(nixEinheit(), x + 8, EIN);
+nixBox.style.width = gesamt.toFixed(1) + 'px'; nixBox.style.height = (126 * s).toFixed(1) + 'px';
+nixBox.setAttribute('role', 'img'); nixBox.setAttribute('aria-label', display + ' MWh Gesamtertrag');
+}
+}
+window.__nixUnten = nixZeichnen;
+setInterval(function () { if (nixWert) nixZeichnen(nixWert); }, 1000);
+window.addEventListener('resize', function () { if (nixWert) nixZeichnen(nixWert); });
+if (document.fonts && document.fonts.load) document.fonts.load('500 46px Oswald').then(function () { nixEinheitUrl = null; nixS = 0; if (nixWert) nixZeichnen(nixWert); }).catch(function () {});
 
 // ---- Data binding ----
 const needleGroup = document.getElementById('needleGroup');
